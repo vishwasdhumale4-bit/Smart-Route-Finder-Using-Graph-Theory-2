@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart City Route Finder | CSM001</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="design.css?v=7">
+</head>
+
+<body>
+
+<div class="app">
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">🗺️</div>
+            <div>
+                <h1>Smart City</h1>
+                <span>Route Finder</span>
+            </div>
+        </div>
+
+        <nav class="nav">
+            <button class="nav-item active" data-page="dashboard" onclick="showPage('dashboard', this)">
+                <span>🏠</span> Dashboard
+            </button>
+            <button class="nav-item" data-page="real" onclick="showPage('real', this)">
+                <span>📍</span> Find Route
+            </button>
+            <button class="nav-item" data-page="route" onclick="showPage('route', this)">
+                <span>🚗</span> Dijkstra Route
+            </button>
+            <button class="nav-item" data-page="bfs" onclick="showPage('bfs', this)">
+                <span>🔵</span> BFS Traversal
+            </button>
+            <button class="nav-item" data-page="dfs" onclick="showPage('dfs', this)">
+                <span>🟣</span> DFS Traversal
+            </button>
+            <button class="nav-item" data-page="properties" onclick="showPage('properties', this)">
+                <span>📐</span> Graph Properties
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">
+            CSM001: Discrete Structure<br>and Graph Theory
+        </div>
+
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <h2 id="page-title">Dashboard</h2>
+                <p>Smart City Route Finder</p>
+            </div>
+            <div class="status" id="serverStatus">
+                <span class="dot"></span> Checking server...
+            </div>
+        </header>
+
+        <div class="content">
+
+            <section id="dashboard" class="page active-page">
+
+                <div class="hero">
+                    <div>
+                        <small>SMART CITY ROUTE FINDER</small>
+                        <h3>Find the Smartest<br>Route Through the City</h3>
+                        <p>
+                            A graph-based route finding system using
+                            Dijkstra's shortest path algorithm, BFS and DFS.
+                        </p>
+                        <button class="btn btn-light" onclick="showPage('real')">Find Route</button>
+                    </div>
+                    <div class="hero-icon">🗺️</div>
+                </div>
+
+                <div class="stats">
+                    <div class="stat">
+                        <span class="stat-label">Vertices |V|</span>
+                        <span class="stat-value" id="statVertices">-</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Edges |E|</span>
+                        <span class="stat-value" id="statEdges">-</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Sum of Degrees</span>
+                        <span class="stat-value" id="statDegrees">-</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Connected</span>
+                        <span class="stat-value" id="statConnected">-</span>
+                    </div>
+                </div>
+
+            </section>
+
+            <section id="route" class="page">
+                <div class="card">
+                    <h3>Find Shortest Route</h3>
+                    <p class="muted">
+                        Select the source and destination. The C++ backend runs
+                        Dijkstra's algorithm on the weighted graph.
+                    </p>
+
+                    <div class="form-row">
+                        <label for="source">Source</label>
+                        <select id="source"></select>
+                    </div>
+
+                    <div class="form-row">
+                        <label for="destination">Destination</label>
+                        <select id="destination"></select>
+                    </div>
+
+                    <button class="btn" onclick="findRoute()">Find Shortest Route</button>
+
+                    <div class="result" id="routeResult">
+                        Choose a source and destination, then press the button.
+                    </div>
+                </div>
+            </section>
+
+            <section id="bfs" class="page">
+                <div class="card">
+                    <h3>Breadth First Search</h3>
+                    <p class="muted">Visits vertices level by level using a <b>Queue (FIFO)</b>.</p>
+
+                    <div class="form-row">
+                        <label for="bfs-start">Start Location</label>
+                        <select id="bfs-start"></select>
+                    </div>
+
+                    <button class="btn" onclick="runBFS()">Run BFS</button>
+
+                    <div class="result" id="bfs-result">Select a start location and run BFS.</div>
+                </div>
+            </section>
+
+            <section id="dfs" class="page">
+                <div class="card">
+                    <h3>Depth First Search</h3>
+                    <p class="muted">Goes as deep as possible before backtracking using a <b>Stack (LIFO)</b>.</p>
+
+                    <div class="form-row">
+                        <label for="dfs-start">Start Location</label>
+                        <select id="dfs-start"></select>
+                    </div>
+
+                    <button class="btn" onclick="runDFS()">Run DFS</button>
+
+                    <div class="result" id="dfs-result">Select a start location and run DFS.</div>
+                </div>
+            </section>
+
+            <section id="properties" class="page">
+                <div class="card">
+                    <h3>Graph Properties</h3>
+                    <p class="muted">
+                        Discrete-structures view of the city graph: degrees,
+                        Handshaking Lemma, adjacency matrix and the edge list.
+                    </p>
+                    <button class="btn" onclick="loadGraphInfo()">Refresh</button>
+                    <div class="result" id="propertiesResult">Loading graph data...</div>
+                </div>
+            </section>
+
+            <section id="real" class="page">
+                <div class="card">
+                    <h3>Find Shortest Route</h3>
+                    <p class="muted">Select the source and destination to find the route.</p>
+
+                    <h3 class="sub-title">Real Location Route</h3>
+                    <p class="muted tight">Enter two real locations to find the actual road route.</p>
+
+                    <div class="form-row">
+                        <label for="realSource">Real Source Location</label>
+                        <input id="realSource" type="text" placeholder="Example: Bhugaon Pune">
+                    </div>
+                    <button class="btn btn-small" onclick="searchRealSource()">Search Source</button>
+                    <div class="result" id="realSourceResult">Source location not selected.</div>
+
+                    <div class="form-row">
+                        <label for="realDestination">Real Destination Location</label>
+                        <input id="realDestination" type="text" placeholder="Example: Pune Railway Station">
+                    </div>
+                    <button class="btn btn-small" onclick="searchRealDestination()">Search Destination</button>
+                    <div class="result" id="realDestinationResult">Destination location not selected.</div>
+
+                    <div class="action-row">
+                        <button class="btn" onclick="findRealRoadRoute()">Find Real Road Route</button>
+                    </div>
+                    <div class="result" id="realRouteResult">Search source and destination first.</div>
+                </div>
+            </section>
+
+            <div class="card map-card" id="mapCard">
+                <h3>City Map</h3>
+                <p class="muted" id="mapCaption">Search a source and destination on the Find Route page to see them and the shortest route here.</p>
+                <div id="map"></div>
+            </div>
+
+        </div>
+    </main>
+
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="app.js?v=7"></script>
+</body>
+</html>
